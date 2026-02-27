@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Multi-Cam Studio (Switcher)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body class="studio-body">
+
+    <!-- Navbar -->
+    <header class="studio-header">
+        <div class="logo">
+            <h1>Broadcast<span>Director Studio</span></h1>
+        </div>
+        <div class="stream-status">
+            <span class="status-indicator offline" id="broadcastStatusIndicator"></span>
+            <span id="broadcastStatusText">OFFLINE</span>
+        </div>
+        <a href="index.html" class="btn btn-outline">Back to Website</a>
+    </header>
+
+    <main class="studio-layout">
+
+        <!-- Left Column: Camera Previews (Inputs) -->
+        <div class="preview-column">
+            <h3>Camera Sources</h3>
+
+            <!-- Camera 1 -->
+            <div class="camera-card">
+                <div class="cam-header">CAM 1 (Main) <span class="badge active" id="badge-cam1">LIVE</span></div>
+                <video id="vid-cam1" autoplay muted playsinline loop></video>
+                <div class="cam-controls">
+                    <button class="btn btn-switch" onclick="switchCamera(1)">Cut to CAM 1</button>
+                    <button class="btn btn-icon settings-btn" title="Connect Mobile">📱 Connect</button>
+                </div>
+            </div>
+
+            <!-- Camera 2 -->
+            <div class="camera-card">
+                <div class="cam-header">CAM 2 (Wide) <span class="badge" id="badge-cam2"></span></div>
+                <video id="vid-cam2" autoplay muted playsinline loop></video>
+                <div class="cam-controls">
+                    <button class="btn btn-switch" onclick="switchCamera(2)">Cut to CAM 2</button>
+                    <button class="btn btn-icon settings-btn" title="Connect Mobile">📱 Connect</button>
+                </div>
+            </div>
+
+            <!-- Camera 3 -->
+            <div class="camera-card">
+                <div class="cam-header">CAM 3 (Action) <span class="badge" id="badge-cam3"></span></div>
+                <video id="vid-cam3" autoplay muted playsinline loop></video>
+                <div class="cam-controls">
+                    <button class="btn btn-switch" onclick="switchCamera(3)">Cut to CAM 3</button>
+                    <button class="btn btn-icon settings-btn" title="Connect Mobile">📱 Connect</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle & Right: Program Output & Controls -->
+        <div class="program-column">
+
+            <!-- Program Output (Canvas Compositor) -->
+            <div class="program-monitor-wrapper">
+                <h3>Program Output (To Facebook Live)</h3>
+                <div class="program-monitor">
+                    <!-- This canvas combines Video + Scoreboard -->
+                    <canvas id="programCanvas" width="1280" height="720"></canvas>
+                </div>
+            </div>
+
+            <!-- Control Panels -->
+            <div class="control-panels">
+
+                <!-- Scoreboard Controller -->
+                <div class="panel score-panel">
+                    <h4>Scoreboard Overlay</h4>
+
+                    <div class="team-controls">
+                        <div class="team">
+                            <input type="text" id="battingTeam" value="AAM CC" class="input-field" maxlength="15">
+                            <div class="score-adjust">
+                                <label>Runs: <span id="runsDisplay">0</span></label>
+                                <div class="btn-group" style="flex-wrap: wrap;">
+                                    <button class="btn btn-small" onclick="addScore('runs', 0)">0 (Dot)</button>
+                                    <button class="btn btn-small" onclick="addScore('runs', 1)">+1</button>
+                                    <button class="btn btn-small" onclick="addScore('runs', 2)">+2</button>
+                                    <button class="btn btn-small" onclick="addScore('runs', 3)">+3</button>
+                                    <button class="btn btn-small" onclick="addScore('runs', 4)">+4</button>
+                                    <button class="btn btn-small" onclick="addScore('runs', 5)">+5</button>
+                                    <button class="btn btn-small" onclick="addScore('runs', 6)">+6</button>
+                                </div>
+                            </div>
+                            <div class="score-adjust" style="flex-direction: column; align-items: flex-start;">
+                                <label style="margin-bottom: 5px;">Extras (Wd / NB)</label>
+                                <div class="btn-group" style="flex-wrap: wrap; margin-bottom: 5px;">
+                                    <button class="btn btn-small" onclick="addScore('extras', 1, false)"
+                                        style="background-color: #f59e0b; color: white;">Wd</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 2, false)"
+                                        style="background-color: #f59e0b; color: white;">Wd+1</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 3, false)"
+                                        style="background-color: #f59e0b; color: white;">Wd+2</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 4, false)"
+                                        style="background-color: #f59e0b; color: white;">Wd+3</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 5, false)"
+                                        style="background-color: #f59e0b; color: white;">Wd+4</button>
+                                </div>
+                                <div class="btn-group" style="flex-wrap: wrap;">
+                                    <button class="btn btn-small" onclick="addScore('extras', 1, false)"
+                                        style="background-color: #d97706; color: white;">NB</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 2, false)"
+                                        style="background-color: #d97706; color: white;">NB+1</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 3, false)"
+                                        style="background-color: #d97706; color: white;">NB+2</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 4, false)"
+                                        style="background-color: #d97706; color: white;">NB+3</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 5, false)"
+                                        style="background-color: #d97706; color: white;">NB+4</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 6, false)"
+                                        style="background-color: #d97706; color: white;">NB+5</button>
+                                    <button class="btn btn-small" onclick="addScore('extras', 7, false)"
+                                        style="background-color: #d97706; color: white;">NB+6</button>
+                                </div>
+                            </div>
+                            <div class="score-adjust">
+                                <label>Wickets: <span id="wicketsDisplay">0</span></label>
+                                <button class="btn btn-small btn-danger" onclick="addScore('wickets', 1)">+W</button>
+                            </div>
+                        </div>
+
+                        <div class="match-info">
+                            <label style="display:block; margin-bottom:5px;">Overs: <span id="oversDisplay"
+                                    style="color:var(--accent); font-weight:bold; font-size:1.2rem;">0.0</span></label>
+                            <div class="btn-group" style="margin-bottom:15px;">
+                                <button class="btn btn-small btn-outline" onclick="addBall(1)">+ Ball</button>
+                                <button class="btn btn-small btn-danger" onclick="undoLastAction()">↩ Undo Last
+                                    Action</button>
+                            </div>
+                            <label style="margin-top:10px; display:block;">Target</label>
+                            <input type="number" id="targetInput" value="0" class="input-field num-input">
+                        </div>
+                    </div>
+
+                    <div class="overlay-toggles">
+                        <button class="btn btn-outline" id="toggleOverlayBtn" onclick="toggleOverlay()">Show
+                            Overlay</button>
+                        <button class="btn btn-outline" onclick="resetScore()">Reset Score</button>
+                    </div>
+                </div>
+
+                <!-- Broadcaster / Facebook Live Panel -->
+                <div class="panel broadcast-panel">
+                    <h4>📡 Facebook Live settings</h4>
+                    <p class="helper-text">To stream directly to Facebook Live via RTMP, enter your Stream Key.</p>
+
+                    <div class="input-group">
+                        <label>RTMP URL</label>
+                        <input type="text" class="input-field" value="rtmps://live-api-s.facebook.com:443/rtmp/"
+                            readonly>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Stream Key</label>
+                        <input type="password" class="input-field" placeholder="Enter FB Stream Key" id="streamKey">
+                    </div>
+
+                    <button class="btn btn-primary btn-large w-100" id="goLiveBtn" onclick="toggleBroadcast()">
+                        Start Broadcasting
+                    </button>
+
+                    <div class="notice">
+                        <strong>Architectural Note:</strong> Browsers cannot natively send RTMP. We capture this Program
+                        Canvas via <code>MediaRecorder</code> and send it via WebSockets to a Node.js server running
+                        FFmpeg, which then pushes the RTMP feed to Facebook.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script src="dashboard.js"></script>
+</body>
+
+</html>
